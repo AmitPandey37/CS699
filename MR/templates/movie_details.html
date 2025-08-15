@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+
+{% block title %}{{ movie.title }} - Movie Details{% endblock %}
+
+{% block content %}
+<div class="movie-details-container mt-4">
+    <!-- Movie Poster and Information -->
+    <div class="row">
+        <div class="col-md-4">
+            <img src="{{ movie.poster_url }}" alt="{{ movie.title }} Poster" class="img-fluid movie-poster rounded">
+        </div>
+        <div class="col-md-8">
+            <h1>{{ movie.title }}</h1>
+            <p><strong>Genres:</strong> 
+                {% if movie.genres %}
+                    {% for genre in movie.genres %}
+                        {{ genre.name }}{% if not loop.last %}, {% endif %}
+                    {% endfor %}
+                {% else %}
+                    Unknown
+                {% endif %}
+            </p>
+            <p><strong>Release Year:</strong> {{ movie.release_year }}</p>
+            <p><strong>Rating:</strong> {{ movie.rating }} / 10</p>
+            <p><strong>Cast:</strong> 
+                {% if movie.cast %}
+                    {{ movie.cast }}
+                {% else %}
+                    Unknown
+                {% endif %}
+            </p>
+            <p><strong>Director:</strong> 
+                {% if movie.director %}
+                    {{ movie.director }}
+                {% else %}
+                    Unknown
+                {% endif %}
+            </p>
+            <p class="review-text">
+            <span>{{ movie.overview }}</span></p>
+            
+            <!-- Display keywords if available -->
+            {% if movie.keywords %}
+                <p class="interaction-buttons mt-3"><strong>Keywords:</strong> 
+                    {% for keyword in movie.keywords %}
+                        <span class="badge badge-secondary">{{ keyword }}</span>
+                    {% endfor %}
+                </p>
+            {% endif %}
+
+            <!-- Interaction Buttons with Like/Dislike Percentage -->
+            <div class="interaction-buttons mt-3">
+                <button 
+                    class="btn {% if liked %}btn-secondary{% else %}btn-success{% endif %}" 
+                    id="like-button" 
+                    data-movie-id="{{ movie.id }}" 
+                    onclick="handleInteraction('like')"
+                >
+                    <i class="fas fa-thumbs-up"></i> Like ({{ like_percentage }}%)
+                </button>
+                <button 
+                    class="btn {% if disliked %}btn-secondary{% else %}btn-danger{% endif %}" 
+                    id="dislike-button" 
+                    data-movie-id="{{ movie.id }}" 
+                    onclick="handleInteraction('dislike')"
+                >
+                    <i class="fas fa-thumbs-down"></i> Dislike ({{ dislike_percentage }}%)
+                </button>
+                <button 
+                    class="btn {% if in_watchlist %}btn-secondary{% else %}btn-warning{% endif %}" 
+                    id="watchlist-button" 
+                    data-movie-id="{{ movie.id }}" 
+                    onclick="handleInteraction('watchlist')"
+                >
+                    <i class="fas fa-bookmark"></i> {% if in_watchlist %}In Watchlist{% else %}Add to Watchlist{% endif %}
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trailer Embed -->
+    {% if movie.trailer_id %}
+        <div class="row mt-4">
+            <div class="col-12">
+                <iframe src="https://www.youtube.com/embed/{{ movie.trailer_id }}" 
+                        title="Trailer for {{ movie.title }}" 
+                        allowfullscreen class="w-100 rounded" style="height: 400px;"></iframe>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- TMDB User Reviews Section -->
+    <div class="user-reviews mt-5">
+        <h3>TMDB User Reviews</h3>
+        {% if reviews %}
+            <div class="reviews-list">
+                {% for review in reviews %}
+                    <div class="card mt-3">
+                        <div class="card-body">
+                            <p><strong>{{ review['author'] }}:</strong></p>
+                            
+                            <!-- Review Content with Read More/Read Less -->
+                            <p class="review-text">
+                                <span class="short-content">{{ review['content'][:250] }}{% if review['content']|length > 250 %}...{% endif %}</span>
+                                <span class="full-content" style="display: none;">{{ review['content'] }}</span>
+                            </p>
+                            
+                            <!-- Conditional "Read More" link -->
+                            {% if review['content']|length > 250 %}
+                                <a href="javascript:void(0);" class="toggle-read-more" onclick="toggleReadMore(this)">Read More</a>
+                            {% endif %}
+                            
+                            <div class="rating">
+                                <p><em><strong> Rating: </strong>{{ review.get('author_details', {}).get('rating', 'N/A') }}/10</em></p>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>No reviews available.</p>
+        {% endif %}
+    </div>
+
+    <!-- IMDB User Reviews Section -->
+    <div class="user-reviews mt-5">
+        <h3>IMDB User Reviews</h3>
+        {% if imdb_review %}
+            <div class="reviews-list">
+                {% for review in imdb_review %}
+                    <div class="card mt-3">
+                        <div class="card-body">
+                            <p><strong>{{ review.author }}: </strong> {{ review.title }}</p>
+                            
+                            <!-- Review Content with Read More/Read Less -->
+                            <p class="review-text">
+                                <span class="short-content">{{ review['content'][:250] }}{% if review.content|length > 250 %}...{% endif %}</span>
+                                <span class="full-content" style="display: none;">{{ review.content }}</span>
+                            </p>
+                            
+                            <!-- Conditional "Read More" link -->
+                            {% if review.content|length > 250 %}
+                                <a href="javascript:void(0);" class="toggle-read-more" onclick="toggleReadMore(this)">Read More</a>
+                            {% endif %}
+                            
+                            <div class="rating">
+                                <p><em>Rating: {{ review.rating }}/10</em></p>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>No reviews available.</p>
+        {% endif %}
+    </div>
+
+    <!-- Analysis & Summary -->
+    <div class="user-reviews mt-5">
+        <h3>Sentiment Analysis</h3>
+        <div class="reviews-list">
+            <!-- Overall Sentiment Card Styled Like a Review -->
+            <div class="card mt-3">
+                <div class="card-body">
+                    <p><strong>Overall Sentiment:</strong> {{ sentiment.overall_sentiment }} </p>
+                </div>
+            </div>
+
+            <!-- Summary Card Styled Like a Review -->
+            <div class="card mt-3">
+                <div class="card-body review-text">
+                    <p><strong>Summary:</strong></p>
+                    <p class="review-text">
+                        <span class="short-content">{{ summary[:250] }}{% if summary|length > 250 %}...{% endif %}</span>
+                        <span class="full-content" style="display: none;">{{ summary }}</span>
+                    </p>
+                
+                    <!-- Conditional "Read More" link -->
+                    {% if summary|length > 250 %}
+                        <a href="javascript:void(0);" class="toggle-read-more" onclick="toggleReadMore(this)">Read More</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Similar Movies Section -->
+    <div class="similar-movies mt-5">
+        <h3>Similar Movies</h3>
+        <div class="row">
+            {% for similar_movie in similar_movies %}
+                <div class="col-md-3 col-6 mt-3">
+                    <div class="card">
+                        <a href="{{ url_for('movie_details', movie_id=similar_movie.id) }}">
+                            <img src="{{ similar_movie.image }}" alt="{{ similar_movie.title }} Poster" class="card-img-top">
+                            <div class="card-body text-center">
+                                <p class="card-title">{{ similar_movie.title }}</p>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript to handle Like, Dislike, and Watchlist interactions and toggle Read More/Read Less -->
+<script>
+    function toggleReadMore(element) {
+        var shortContent = element.previousElementSibling.querySelector('.short-content');
+        var fullContent = element.previousElementSibling.querySelector('.full-content');
+        
+        if (fullContent.style.display === 'none') {
+            fullContent.style.display = 'inline';
+            shortContent.style.display = 'none';
+            element.textContent = 'Read Less';
+        } else {
+            fullContent.style.display = 'none';
+            shortContent.style.display = 'inline';
+            element.textContent = 'Read More';
+        }
+    }
+
+    function handleInteraction(action) {
+        const movieId = document.getElementById(`${action}-button`).getAttribute('data-movie-id');
+        fetch(`/movie/${movieId}/${action}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();  // Reload page to update button styles
+            } else {
+                alert('Something went wrong. Please try again.');
+            }
+        })
+        .catch(error => console.error('Error:', error));
+    }
+</script>
+
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Movie Recommendations{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h2 class="text-center">Get Movie Recommendations</h2>
+    <form method="POST" class="mb-4">
+        <div class="form-group">
+            <input type="text" name="movie_title" class="form-control" placeholder="Enter a movie title..." required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Get Recommendations</button>
+    </form>
+    
+    {% if recommendations %}
+        <h4 class="text-center">Recommended Movies</h4>
+        <div class="row">
+            {% for rec in recommendations %}
+                {% if rec.id %}
+                    <div class="col-md-4 mb-3">
+                        <div class="card h-100">
+                            <!-- Wrap the image and title in a link to the movie details page -->
+                            <a href="{{ url_for('movie_details', movie_id=rec.id) }}">
+                                <img src="{{ rec.image }}" class="card-img-top" alt="{{ rec.title }}">
+                            </a>
+                            <div class="card-body text-center">
+                                <a href="{{ url_for('movie_details', movie_id=rec.id) }}" class="text-decoration-none">
+                                    <h5 class="card-title">{{ rec.title }}</h5>
+                                </a>
+                                <p>Estimated Rating:
+                                    <span class="star-rating">
+                                        {% for i in range(5) %}
+                                            {% if i < rec.estimated_rating|round(0) %}
+                                                <i class="fas fa-star"></i>
+                                            {% else %}
+                                                <i class="far fa-star"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Display the Top Recommended Movies Image -->
+    <div class="text-center">
+        <h4>Top Recommended Movies</h4>
+        <img src="{{ url_for('static', filename='eda/top_recommended_movies.png') }}" class="img-fluid mb-4" alt="Top Recommended Movies">
+    </div>
+
+    <!-- New Section: Visualizations -->
+    <div class="mt-5">
+        <h3 class="text-center">Exploratory Data Analysis</h3>
+        <div class="text-center">
+            <h4>Total Revenue by Director</h4>
+            <img src="{{ url_for('static', filename='eda/top_directors_fig.png') }}" class="img-fluid mb-4" alt="Total Revenue by Director">
+            
+            <h4>Revenue vs. Budget</h4>
+            <img src="{{ url_for('static', filename='eda/budget_vs_revenue_fig.png') }}" class="img-fluid mb-4" alt="Revenue vs. Budget">
+            
+            <h4>Top 10 Actors by Number of Movies</h4>
+            <img src="{{ url_for('static', filename='eda/top_actors_fig.png') }}" class="img-fluid mb-4" alt="Top 10 Actors">
+            
+            <h4>Distribution of Ratings Per User</h4>
+            <img src="{{ url_for('static', filename='eda/ratings_per_user_fig.png') }}" class="img-fluid mb-4" alt="Ratings Per User">
+            
+            <h4>Top 10 Genres</h4>
+            <img src="{{ url_for('static', filename='eda/top_genres_fig.png') }}" class="img-fluid mb-4" alt="Top 10 Genres">
+            
+            <h4>Ratings Distribution</h4>
+            <img src="{{ url_for('static', filename='eda/ratings_distribution_fig.png') }}" class="img-fluid mb-4" alt="Ratings Distribution">
+        </div>
+    </div>
+</div>
+{% endblock %}

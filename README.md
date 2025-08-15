@@ -1,136 +1,94 @@
-# Movie Recommendation Engine
+# Movie Recommendation System
+This project is a dynamic movie recommendation system that provides personalized recommendations to users based on their preferences. It leverages a hybrid recommendation engine combining collaborative filtering, content-based filtering, and popularity-based rankings. Additionally, users can interact with movies by liking, disliking, and adding them to their watchlists.
 
-This repository contains the code for building movie recommendation engine.
+Please download dataset from this link: https://www.kaggle.com/datasets/rounakbanik/the-movies-dataset
+This dataset is data folder given below in our directory Structure
 
+# Features
+1) User Authentication
 
-## Details about Dataset
+    Secure user registration and login functionality.
+    User session management with Flask-Login.
+    Personalized Recommendations
 
-All the information related to dataset is described in this section.
+2) Recommendations based on hybrid scoring:
+    
+    Content-Based Filtering: Movie overviews processed with TF-IDF and cosine similarity.
+    Collaborative Filtering: SVD model predicts user-specific movie ratings.
+    Popularity Scores: Ranks movies using vote counts and average ratings.
+    Movie Details
 
-### Dataset 
+3) Comprehensive movie information including title, genres, release year, rating, and overview.
+    
+    Similar movies suggested based on content similarity.
+    Reviews fetched from TMDb and IMDb APIs, analyzed for sentiment and summarized.
+    User Interaction
 
-* We have used MovieLens dataset in order to build movie recommendation engine. 
-* You need to download dataset from [this link](https://drive.google.com/drive/folders/1JnQXDCsGAb75I4PRRMDHUO0WxmXT-usv?usp=sharing)
-* Put dataset inside input_data folder. 
+4) Like, dislike, and watchlist options for movies.
+    
+    Review submission with rating.
+    Sentiment Analysis and Summarization
 
+5) Analyze the sentiment of user reviews.
+    
+    Summarize reviews into concise, meaningful insights.
 
-### Types of dataset
+# Install Dependencies
+pip install -r requirements.txt
 
-1. **The full dataset:** This dataset consists of 26,000,000 ratings and 750,000 tag applications applied to 45,000 movies by 270,000 users. Includes tag genome data with 12 million relevance scores across 1,100 tags.
-2. **The small dataset:** This dataset comprises of 100,000 ratings and 1,300 tag applications applied to 9,000 movies by 700 users.
-3. We will build a simple Recommendation for movies using **The full dataset**.
+# Set Up the Database
+python app.py  -- This will create the required movies.db file with user and interaction tables.
 
+# Train the SVD Model (Optional)
+python train_svd.py
 
-### Data description
-* It contains 100004 ratings and 1296 tag applications across 9125 movies. These data were created by 671 users between January 09, 1995 and October 16, 2016. This dataset was generated on October 17, 2016.
+# Run the Application
+python app.py
 
-* Users were selected at random for inclusion. All selected users had rated at least 20 movies. No demographic information is included. Each user is represented by an id, and no other information is provided.
+# Test the SVD Model
+python test_svd.py  -- Verify the trained SVD model by predicting ratings
 
-* The data are contained in the following files.
+# Directory Structure
 
-credits.csv
-keywords.csv
-links.csv
-links_small.csv
-movies_metadata.csv
-ratings.csv
-ratings_small.csv
-
-<<<<<<< HEAD
-## Install dependencies
-
-
-#### Linux OS (Ubuntu 16.04 LTS / Ubuntu 17.10)
-
-
-##### Commands for installing pip package manager for ⁠ python3 ⁠
-
-Step 1: $ sudo apt-get -y install python3-pip
-Step 2: $ sudo pip3 install --upgrade pip
-Step 3: $ pip3 --version
-
-##### Commands for installing all dependencies are given below. 
-
-```
-nltk:             $ sudo pip install nltk
-numpy:            $ sudo pip install numpy
-scipy:            $ sudo pip install scipy
-scikit-learn:     $ sudo pip install -U scikit-learn
-scikit-surprise:  $ sudo pip install scikit-surprise
-Pandas:           $ sudo pip install pandas
-matplotlib: 
-                  $ sudo apt-get install libfreetype6-dev libpng-dev
-                  $ sudo pip install matplotlib 
-seaborn:          $ sudo pip install seaborn
-jupyter notebook: $ sudo apt-get -y install ipython ipython-notebook
-                  $ sudo -H pip install jupyter
-jupyter lab       $ sudo pip install jupyterlab
-textblob          $ sudo pip install textblob
-```    
-=======
- 
-More details about the contents and use of all these files is given in README.txt
-
-### Download dataset 
-In-case, there is need to download dataset then use either of the given links.
-* If you wnat to download MovieLens dataset hosted on Kaggle then use [this link](https://www.kaggle.com/rounakbanik/the-movies-dataset/data)
-* If you want to download MovieLens dataset from its official website then use [this link](https://grouplens.org/datasets/movielens/latest/)
-
-
-### List of other dataset
-
-* MovieLens - Movie Recommendation Data Sets [link](https://grouplens.org/datasets/movielens/)
-* Netflix Prize Dataset [link](http://academictorrents.com/details/9b13183dc4d60676b773c9e2cd6de5e5542cee9a)
-* Yahoo! - Movie, Music, and Images Ratings Data Sets [link](https://webscope.sandbox.yahoo.com/catalog.php?datatype=r)
-* Cornell University - Movie-review data for use in sentiment-analysis experiments [link](http://www.cs.cornell.edu/people/pabo/movie-review-data/)
-* MovieTweetings - [link](https://github.com/sidooms/MovieTweetings)
-
-
-## Dependencies
-
-* Python >=3.5
-* pandas
-* numpy
-* scipy
-* scikit-learn
-* scikit-surprise
-* lightfm
-* matplotlib
-* seaborn
-* jupyter notebook
-* jupyter lab
-* textblob
-
-hello hi
-
-
-##### Commands for installing all dependencies are given below. 
-
-```
-nltk:             $ sudo pip install nltk
-numpy:            $ sudo pip install numpy
-scipy:            $ sudo pip install scipy
-scikit-learn:     $ sudo pip install -U scikit-learn
-scikit-surprise:  $ sudo pip install scikit-surprise
-Pandas:           $ sudo pip install pandas
-matplotlib: 
-                  $ sudo apt-get install libfreetype6-dev libpng-dev
-                  $ sudo pip install matplotlib 
-seaborn:          $ sudo pip install seaborn
-jupyter notebook: $ sudo apt-get -y install ipython ipython-notebook
-                  $ sudo -H pip install jupyter
-jupyter lab       $ sudo pip install jupyterlab
-textblob          $ sudo pip install textblob..
-```    
-##### Commands for installing pip package manager for ⁠ python2 ⁠
-Step 1: $ sudo apt-get -y install python-pip
-Step 2: $ sudo pip2 install --upgrade pip 
-               OR 
-        $ sudo pip install --upgrade pip
-
-Step 3: $ pip2 --version
-              OR
-        $ pip --version
-
-
-testing issues
+MR/
+├── __pycache__/                        # Compiled Python files
+├── data/                               # Data-related files
+│   ├── cosine_sim.npy
+│   ├── credits.csv
+│   ├── keywords.csv
+│   ├── links.csv
+│   ├── links_small.csv
+│   ├── movies_metadata.csv
+│   ├── ratings.csv
+│   ├── ratings_small.csv
+│   ├── README.txt
+│   └── svd_model.pkl
+├── instance/                           # Flask instance directory
+│   └── movies.db
+├── static/                             # Static files like CSS and images
+│   ├── eda/                            # Directory for EDA visualizations
+│   │   ├── budget_vs_revenue_fig.png
+│   │   ├── ratings_distribution_fig.png
+│   │   ├── ratings_per_user_fig.png
+│   │   ├── top_actors_fig.png
+│   │   ├── top_directors_fig.png
+│   │   ├── top_genres_fig.png
+│   │   └── top_recommended_movies.png
+│   └── style.css                       # CSS for styling the application
+├── templates/                          # HTML templates for Flask routes
+│   ├── base.html
+│   ├── base1.html
+│   ├── login.html
+│   ├── movie_details.html
+│   ├── recommend.html
+│   └── register.html
+├── venv/                      # Python virtual environment
+├── 1.py                       # It is use to generate similarity scores
+├── app.py                     # Main Flask application
+├── models.py                  # SQLAlchemy models
+├── movies.db                  # SQLite database (duplicated in instance/)
+├── readme.md                  # Project README file
+├── recommender.py             # Recommendation engine logic
+├── requirement.txt            # Python dependencies file (misspelled; should be requirements.txt)
+├── test_svd.py                # Script to test the SVD model
+└── train_svd.py               # Script to train the SVD model

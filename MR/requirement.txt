@@ -1,0 +1,17 @@
+flask
+flask_login
+flask_sqlalchemy
+SQLAlchemy
+Werkzeug
+tmdbv3api
+fuzzywuzzy
+scikit-learn
+numpy
+pandas
+scipy
+surprise
+scikit-surprise
+Cython
+requests
+textblob
+seaborn
